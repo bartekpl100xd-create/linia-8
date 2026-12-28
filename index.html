@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linia 8 — Download</title>
+<meta name="description" content="Download Linia 8, the game.">
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181b22;
+    --line: #2a2f3a;
+    --text: #e8eaef;
+    --muted: #9aa1ae;
+    --accent: #f2b705;
+    --accent-ink: #1a1400;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .stripe {
+    height: 8px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 40px, #111 40px 80px);
+  }
+  main {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 64px 24px 48px;
+    flex: 1;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+    font-size: 40px;
+    margin-bottom: 24px;
+  }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1.05; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); font-size: 1.15rem; margin: 0 0 40px; max-width: 34em; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .meta { color: var(--muted); font-size: .95rem; margin: 0 0 20px; }
+  .meta strong { color: var(--text); }
+  .downloads { display: flex; flex-direction: column; gap: 12px; }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    color: var(--text);
+    background: #1f232c;
+    transition: transform .08s ease, background .15s ease;
+  }
+  .btn:hover { background: #262b36; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.primary:hover { background: #ffc61a; }
+  .btn .size { font-weight: 400; opacity: .75; font-size: .9rem; white-space: nowrap; }
+  .btn .name { overflow-wrap: anywhere; }
+  .notes {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    white-space: pre-wrap;
+    font-size: .95rem;
+  }
+  .notes h2 { color: var(--text); font-size: 1rem; margin: 0 0 8px; }
+  .empty { color: var(--muted); }
+  .links { margin-top: 20px; font-size: .95rem; }
+  .links a { color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<main>
+  <div class="badge" aria-hidden="true">8</div>
+  <h1>Linia 8</h1>
+  <p class="lead">Download the latest version of the game below.</p>
+
+  <section class="card" aria-live="polite">
+    <p class="meta" id="meta">Looking for the latest version…</p>
+    <div class="downloads" id="downloads"></div>
+    <div class="notes" id="notes" hidden></div>
+    <p class="links">
+      <a id="all-releases" href="#">All versions</a>
+    </p>
+  </section>
+</main>
+<footer>
+  <a id="repo-link" href="#">Source on GitHub</a>
+</footer>
+
+<script>
+  // Owner/repo are read from the GitHub Pages address, with a fallback.
+  const FALLBACK = { owner: "bartekpl100xd-create", repo: "linia-8" };
+  function detectRepo() {
+    const host = location.hostname;
+    const m = host.match(/^([^.]+)\.github\.io$/i);
+    const first = location.pathname.split("/").filter(Boolean)[0];
+    if (m && first) return { owner: m[1], repo: first };
+    return FALLBACK;
+  }
+  const { owner, repo } = detectRepo();
+  const repoUrl = `https://github.com/${owner}/${repo}`;
+  const releasesUrl = `${repoUrl}/releases`;
+  document.getElementById("all-releases").href = releasesUrl;
+  document.getElementById("repo-link").href = repoUrl;
+
+  const meta = document.getElementById("meta");
+  const list = document.getElementById("downloads");
+  const notes = document.getElementById("notes");
+
+  function fmtSize(bytes) {
+    const u = ["B", "KB", "MB", "GB"];
+    let i = 0;
+    while (bytes >= 1024 && i < u.length - 1) { bytes /= 1024; i++; }
+    return `${bytes.toFixed(i ? 1 : 0)} ${u[i]}`;
+  }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function addButton(href, label, size, primary) {
+    const a = el("a", "btn" + (primary ? " primary" : ""));
+    a.href = href;
+    a.append(el("span", "name", label));
+    if (size) a.append(el("span", "size", size));
+    list.append(a);
+  }
+
+  fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`, {
+    headers: { Accept: "application/vnd.github+json" }
+  })
+    .then(r => {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    })
+    .then(rel => {
+      if (!rel) {
+        meta.innerHTML = "";
+        meta.append(el("span", "empty", "No version has been published yet. Check back soon!"));
+        return;
+      }
+      const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      meta.innerHTML = "";
+      const v = el("strong", null, rel.name || rel.tag_name);
+      meta.append("Latest version: ", v, ` · released ${date}`);
+
+      const assets = rel.assets || [];
+      if (assets.length) {
+        assets.forEach((a, i) => addButton(a.browser_download_url, `Download ${a.name}`, fmtSize(a.size), i === 0));
+      } else {
+        addButton(rel.zipball_url, "Download (.zip)", "", true);
+      }
+      if (rel.body && rel.body.trim()) {
+        notes.hidden = false;
+        notes.append(el("h2", null, "What's new"), document.createTextNode(rel.body.trim()));
+      }
+    })
+    .catch(() => {
+      meta.textContent = "Couldn't load the version list right now.";
+      addButton(releasesUrl, "Open the downloads page on GitHub", "", true);
+    });
+</script>
+</body>
+</html>
