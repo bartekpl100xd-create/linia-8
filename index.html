@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Linia 8 — Download</title>
-<meta name="description" content="Download Linia 8, the game.">
+<title>Linia 8 — Pobierz grę</title>
+<meta name="description" content="Pobierz grę Linia 8.">
 <style>
   :root {
     --sky-top: #2b2233;
@@ -125,21 +125,21 @@
 <header class="hero">
   <div class="hero-inner">
     <h1>Linia 8</h1>
-    <p class="lead">Download the latest version of the game below.</p>
+    <p class="lead">Pobierz najnowszą wersję gry poniżej.</p>
   </div>
 </header>
 <main>
   <section class="card" aria-live="polite">
-    <p class="meta" id="meta">Looking for the latest version…</p>
+    <p class="meta" id="meta">Szukam najnowszej wersji…</p>
     <div class="downloads" id="downloads"></div>
     <div class="notes" id="notes" hidden></div>
     <p class="links">
-      <a id="all-releases" href="#">All versions</a>
+      <a id="all-releases" href="#">Wszystkie wersje</a>
     </p>
   </section>
 </main>
 <footer>
-  <a id="repo-link" href="#">Source on GitHub</a>
+  <a id="repo-link" href="#">Kod na GitHubie</a>
 </footer>
 
 <script>
@@ -193,28 +193,28 @@
     .then(rel => {
       if (!rel) {
         meta.innerHTML = "";
-        meta.append(el("span", "empty", "No version has been published yet. Check back soon!"));
+        meta.append(el("span", "empty", "Gra nie została jeszcze opublikowana. Zajrzyj tu wkrótce!"));
         return;
       }
-      const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      const date = new Date(rel.published_at).toLocaleDateString("pl-PL", { year: "numeric", month: "long", day: "numeric" });
       meta.innerHTML = "";
       const v = el("strong", null, rel.name || rel.tag_name);
-      meta.append("Latest version: ", v, ` · released ${date}`);
+      meta.append("Najnowsza wersja: ", v, ` · wydana ${date}`);
 
       const assets = rel.assets || [];
       if (assets.length) {
-        assets.forEach((a, i) => addButton(a.browser_download_url, `Download ${a.name}`, fmtSize(a.size), i === 0));
+        assets.forEach((a, i) => addButton(a.browser_download_url, `Pobierz ${a.name}`, fmtSize(a.size), i === 0));
       } else {
-        addButton(rel.zipball_url, "Download (.zip)", "", true);
+        addButton(rel.zipball_url, "Pobierz (.zip)", "", true);
       }
       if (rel.body && rel.body.trim()) {
         notes.hidden = false;
-        notes.append(el("h2", null, "What's new"), document.createTextNode(rel.body.trim()));
+        notes.append(el("h2", null, "Co nowego"), document.createTextNode(rel.body.trim()));
       }
     })
     .catch(() => {
-      meta.textContent = "Couldn't load the version list right now.";
-      addButton(releasesUrl, "Open the downloads page on GitHub", "", true);
+      meta.textContent = "Nie udało się teraz wczytać listy wersji.";
+      addButton(releasesUrl, "Otwórz stronę pobierania na GitHubie", "", true);
     });
 </script>
 </body>
